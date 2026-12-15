@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alat Musik Ritmis & Melodis - Kelas 4 SD Muhammadiyah Suronatan</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Tone.js untuk Sintesis Suara Alat Musik Interaktif (Tanpa File Audio Eksternal) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <!-- Google Fonts: Fredoka (ceria untuk anak SD) & Nunito (mudah dibaca) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Konfigurasi Tailwind & Gaya Khusus -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        body: ['Nunito', 'sans-serif'],
+                    },
+                    colors: {
+                        muhGreen: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                        },
+                        suryaGold: {
+                            100: '#fef3c7',
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(180deg, #f0fdf4 0%, #eff6ff 50%, #fefce8 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Animasi lembut untuk kartu & elemen interaktif */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        .animate-float {
+            animation: floatSlow 3.5s ease-in-out infinite;
+        }
+
+        @keyframes pulseBeat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.08); }
+        }
+        .animate-beat {
+            animation: pulseBeat 0.35s ease-out;
+        }
+
+        @keyframes soundBar {
+            0%, 100% { height: 6px; }
+            50% { height: 24px; }
+        }
+        .sound-bar {
+            width: 4px;
+            border-radius: 9999px;
+            animation: soundBar 0.5s ease-in-out infinite;
+        }
+        .sound-bar:nth-child(2) { animation-delay: 0.1s; }
+        .sound-bar:nth-child(3) { animation-delay: 0.2s; }
+        .sound-bar:nth-child(4) { animation-delay: 0.3s; }
+
+        /* Tombol gaya 3D ramah anak */
+        .btn-3d {
+            transition: transform 0.12s ease, box-shadow 0.12s ease;
+        }
+        .btn-3d:active {
+            transform: translateY(3px);
+        }
+
+        /* Tuts Pianika / Saron Interaktif */
+        .piano-key {
+            transition: transform 0.08s ease, filter 0.08s ease, box-shadow 0.08s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .piano-key.active-key, .piano-key:active {
+            transform: translateY(5px) scale(0.98);
+            filter: brightness(1.1);
+        }
+
+        /* Pad Ritmis Interaktif */
+        .rhythm-pad {
+            transition: transform 0.08s ease, box-shadow 0.08s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .rhythm-pad.active-pad, .rhythm-pad:active {
+            transform: scale(0.93);
+        }
+
+        /* Animasi Confetti */
+        .confetti-piece {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -15px;
+            z-index: 100;
+            pointer-events: none;
+            border-radius: 2px;
+            animation: confettiFall linear forwards;
+        }
+        @keyframes confettiFall {
+            to {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+    <!-- ==================== HEADER & NAVIGASI ==================== -->
+    <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b-2 border-emerald-100 shadow-sm">
+        <div class="max-w-6xl mx-auto px-3 sm:px-6 py-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <!-- Identitas Sekolah -->
+                <button onclick="switchTab('beranda')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+                    <!-- Logo Inspirasi Sang Surya & Musik -->
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform shrink-0">
+                        <svg viewBox="0 0 48 48" class="w-8 h-8" fill="none" aria-hidden="true">
+                            <!-- Sinar Surya -->
+                            <g stroke="#FDE047" stroke-width="2.5" stroke-linecap="round">
+                                <line x1="24" y1="3" x2="24" y2="8"/>
+                                <line x1="24" y1="40" x2="24" y2="45"/>
+                                <line x1="3" y1="24" x2="8" y2="24"/>
+                                <line x1="40" y1="24" x2="45" y2="24"/>
+                                <line x1="9" y1="9" x2="13" y2="13"/>
+                                <line x1="35" y1="35" x2="39" y2="39"/>
+                                <line x1="39" y1="9" x2="35" y2="13"/>
+                                <line x1="13" y1="35" x2="9" y2="39"/>
+                            </g>
+                            <circle cx="24" cy="24" r="12" fill="#FEF08A"/>
+                            <!-- Not Balok di Tengah -->
+                            <path d="M21 29V18L30 16V27" stroke="#065F46" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="19" cy="29" r="2.6" fill="#065F46"/>
+                            <circle cx="28" cy="27" r="2.6" fill="#065F46"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <p class="text-[11px] sm:text-xs font-extrabold uppercase tracking-wider text-emerald-700 leading-tight">
+                            SD Muhammadiyah Suronatan
+                        </p>
+                        <h1 class="font-display text-base sm:text-lg font-bold text-slate-800 leading-tight">
+                            Seni Musik Kelas 4
+                        </h1>
+                    </div>
+                </button>
+
+                <!-- Tombol Kontrol Audio Global -->
+                <div class="flex items-center gap-2">
+                    <button id="soundToggleBtn" onclick="toggleSound()" class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-800 text-xs sm:text-sm font-bold transition-colors" title="Aktifkan atau matikan suara">
+                        <span id="soundIcon">🔊</span>
+                        <span id="soundLabel" class="hidden sm:inline">Suara Aktif</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Navigasi Utama -->
+            <nav class="mt-2.5 flex items-center gap-1.5 sm:gap-2 overflow-x-auto pb-1 no-scrollbar" aria-label="Menu Utama">
+                <button onclick="switchTab('beranda')" data-tab="beranda" class="nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+                    <span>🏠</span> Beranda
+                </button>
+                <button onclick="switchTab('materi')" data-tab="materi" class="nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+                    <span>📖</span> Materi & Bunyi
+                </button>
+                <button onclick="switchTab('studio')" data-tab="studio" class="nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+                    <span>🎹</span> Studio Mini
+                </button>
+                <button onclick="switchTab('gim')" data-tab="gim" class="nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+                    <span>🎮</span> Gim Pilah
+                </button>
+                <button onclick="switchTab('kuis')" data-tab="kuis" class="nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">
+                    <span>🏆</span> Kuis Evaluasi
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- ==================== KONTEN UTAMA ==================== -->
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 py-5 sm:py-8">
+
+        <!-- ==================== 1. SECTION BERANDA ==================== -->
+        <section id="tab-beranda" class="tab-section space-y-6">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-sky-600 text-white p-6 sm:p-10 shadow-xl">
+                <!-- Dekorasi Latar -->
+                <div class="absolute -right-10 -top-10 w-48 h-48 rounded-full bg-white/10 blur-xl pointer-events-none"></div>
+                <div class="absolute -left-10 -bottom-12 w-56 h-56 rounded-full bg-amber-300/20 blur-xl pointer-events-none"></div>
+
+                <div class="relative z-10 grid md:grid-cols-12 gap-6 items-center">
+                    <div class="md:col-span-7 space-y-4">
+                        <div class="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold">
+                            <span>☀️</span> Assalamu'alaikum, Sobat Cilik Kelas 4!
+                        </div>
+                        <h2 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                            Mengenal Alat Musik <span class="text-amber-300">Ritmis</span> & <span class="text-sky-200">Melodis</span>
+                        </h2>
+                        <p class="text-emerald-50 text-sm sm:text-base leading-relaxed max-w-xl">
+                            Selamat datang di Media Pembelajaran Interaktif <strong>SD Muhammadiyah Suronatan</strong>. Yuk, dengarkan berbagai bunyi alat musik, mainkan lagu di studio mini, dan uji pengetahuanmu!
+                        </p>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="switchTab('materi')" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold px-6 py-3 rounded-2xl shadow-[0_4px_0_#b45309] flex items-center gap-2 text-base">
+                                <span>🚀</span> Mulai Belajar
+                            </button>
+                            <button onclick="switchTab('studio')" class="btn-3d bg-white/20 hover:bg-white/30 backdrop-blur-sm text-white border-2 border-white/40 font-display font-bold px-5 py-3 rounded-2xl flex items-center gap-2 text-base">
+                                <span>🎹</span> Coba Studio Musik
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ilustrasi Hero Interaktif -->
+                    <div class="md:col-span-5 flex justify-center">
+                        <div class="relative bg-white/15 backdrop-blur-md border border-white/25 rounded-3xl p-5 w-full max-w-sm text-center animate-float">
+                            <div class="grid grid-cols-2 gap-3 mb-3">
+                                <button onclick="playDemoInstrument('kendang')" class="bg-white/95 hover:bg-amber-50 text-slate-800 rounded-2xl p-3 shadow-md transition-transform hover:scale-105 cursor-pointer">
+                                    <div class="h-14 flex items-center justify-center" id="hero-svg-kendang"></div>
+                                    <span class="block text-xs font-extrabold text-orange-600 mt-1">RITMIS</span>
+                                    <span class="block text-[11px] font-bold text-slate-600">Klik Kendang! 🔊</span>
+                                </button>
+                                <button onclick="playDemoInstrument('angklung')" class="bg-white/95 hover:bg-indigo-50 text-slate-800 rounded-2xl p-3 shadow-md transition-transform hover:scale-105 cursor-pointer">
+                                    <div class="h-14 flex items-center justify-center" id="hero-svg-angklung"></div>
+                                    <span class="block text-xs font-extrabold text-indigo-600 mt-1">MELODIS</span>
+                                    <span class="block text-[11px] font-bold text-slate-600">Klik Angklung! 🔊</span>
+                                </button>
+                            </div>
+                            <p class="text-xs text-emerald-50 font-semibold">
+                                💡 Sentuh gambar di atas untuk mendengar perbedaan bunyinya!
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tujuan Pembelajaran (Kurikulum Merdeka) -->
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-md border-2 border-emerald-100">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">🎯</div>
+                    <div>
+                        <h3 class="font-display text-xl font-bold text-slate-800">Tujuan Pembelajaran Hari Ini</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 font-semibold">Mata Pelajaran Seni Musik • Fase B (Kelas 4 SD)</p>
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-3 gap-4">
+                    <div class="bg-orange-50/80 border border-orange-200 rounded-2xl p-4">
+                        <span class="inline-block bg-orange-500 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-2">1. Mengenal</span>
+                        <p class="text-sm text-slate-700 font-semibold">Memahami pengertian serta perbedaan antara <strong>alat musik ritmis</strong> dan <strong>alat musik melodis</strong>.</p>
+                    </div>
+                    <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-4">
+                        <span class="inline-block bg-indigo-500 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-2">2. Mengidentifikasi</span>
+                        <p class="text-sm text-slate-700 font-semibold">Mengelompokkan contoh alat musik Nusantara & modern beserta <strong>cara memainkannya</strong>.</p>
+                    </div>
+                    <div class="bg-emerald-50/80 border border-emerald-200 rounded-2xl p-4">
+                        <span class="inline-block bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-0.5 rounded-full mb-2">3. Mempraktikkan</span>
+                        <p class="text-sm text-slate-700 font-semibold">Mencoba memadukan <strong>irama ritmis</strong> dan <strong>nada melodis</strong> melalui Studio Musik Mini.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Kartu Peta Belajar Interaktif -->
+            <div>
+                <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <span>🗺️</span> Peta Petualangan Musik
+                </h3>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <button onclick="switchTab('materi')" class="text-left group bg-white hover:bg-orange-50 rounded-3xl p-5 border-2 border-slate-100 hover:border-orange-300 shadow-sm hover:shadow-lg transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-orange-100 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">📖</div>
+                        <h4 class="font-display text-lg font-bold text-slate-800">1. Materi & Bunyi</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Pelajari ciri-ciri dan dengarkan 10 alat musik ritmis & melodis.</p>
+                    </button>
+
+                    <button onclick="switchTab('studio')" class="text-left group bg-white hover:bg-indigo-50 rounded-3xl p-5 border-2 border-slate-100 hover:border-indigo-300 shadow-sm hover:shadow-lg transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">🎹</div>
+                        <h4 class="font-display text-lg font-bold text-slate-800">2. Studio Mini</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Mainkan pianika, saron, dan kendang dengan lagu daerah!</p>
+                    </button>
+
+                    <button onclick="switchTab('gim')" class="text-left group bg-white hover:bg-emerald-50 rounded-3xl p-5 border-2 border-slate-100 hover:border-emerald-300 shadow-sm hover:shadow-lg transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">🎮</div>
+                        <h4 class="font-display text-lg font-bold text-slate-800">3. Gim Pilah</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Tantangan mengelompokkan alat musik ke keranjang yang tepat.</p>
+                    </button>
+
+                    <button onclick="switchTab('kuis')" class="text-left group bg-white hover:bg-amber-50 rounded-3xl p-5 border-2 border-slate-100 hover:border-amber-300 shadow-sm hover:shadow-lg transition-all">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-100 text-2xl flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">🏆</div>
+                        <h4 class="font-display text-lg font-bold text-slate-800">4. Kuis Evaluasi</h4>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Jawab 10 soal & tebak suara untuk meraih Sertifikat Mini!</p>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. SECTION MATERI & EKSPLORASI BUNYI ==================== -->
+        <section id="tab-materi" class="tab-section hidden space-y-6">
+            <!-- Ringkasan Perbandingan -->
+            <div class="grid md:grid-cols-2 gap-5">
+                <!-- Kartu Penjelasan RITMIS -->
+                <div class="bg-gradient-to-br from-orange-50 to-amber-50 rounded-3xl p-6 border-2 border-orange-200 shadow-sm">
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-12 h-12 rounded-2xl bg-orange-500 text-white flex items-center justify-center text-2xl shadow">🥁</span>
+                            <div>
+                                <h2 class="font-display text-2xl font-bold text-orange-800">Alat Musik Ritmis</h2>
+                                <span class="text-xs font-extrabold uppercase tracking-wide text-orange-600">Tidak Bernada (Pengatur Irama)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4">
+                        <strong>Alat musik ritmis</strong> adalah alat musik yang <strong>tidak memiliki tangga nada</strong> (tidak bisa memainkan nada <em>do-re-mi-fa-sol-la-si</em>). Fungsinya untuk menjaga <strong>irama, ketukan, dan tempo</strong> agar lagu terdengar kompak dan bersemangat!
+                    </p>
+                    <div class="bg-white/80 rounded-2xl p-3.5 text-xs sm:text-sm space-y-1.5 border border-orange-100">
+                        <p><strong>🎵 Ciri utama:</strong> Menghasilkan bunyi ketukan (seperti <em>dung, tak, crek, ting</em>).</p>
+                        <p><strong>✋ Cara main:</strong> Umumnya dipukul, ditepuk, atau digoyangkan.</p>
+                    </div>
+                </div>
+
+                <!-- Kartu Penjelasan MELODIS -->
+                <div class="bg-gradient-to-br from-indigo-50 to-sky-50 rounded-3xl p-6 border-2 border-indigo-200 shadow-sm">
+                    <div class="flex items-center justify-between gap-3 mb-3">
+                        <div class="flex items-center gap-3">
+                            <span class="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center text-2xl shadow">🎹</span>
+                            <div>
+                                <h2 class="font-display text-2xl font-bold text-indigo-900">Alat Musik Melodis</h2>
+                                <span class="text-xs font-extrabold uppercase tracking-wide text-indigo-600">Bernada (Pembawa Melodi Lagu)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4">
+                        <strong>Alat musik melodis</strong> adalah alat musik yang <strong>memiliki tangga nada</strong> (<em>do-re-mi-fa-sol-la-si-do</em>). Fungsinya untuk memainkan <strong>melodi utama sebuah lagu</strong> sehingga kita bisa mengenali lagunya!
+                    </p>
+                    <div class="bg-white/80 rounded-2xl p-3.5 text-xs sm:text-sm space-y-1.5 border border-indigo-100">
+                        <p><strong>🎶 Ciri utama:</strong> Memiliki tinggi-rendah nada yang teratur.</p>
+                        <p><strong>✋ Cara main:</strong> Ditiup, ditekan, dipetik, digesek, dipukul bilahnya, atau digoyang (Angklung).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Galeri Alat Musik -->
+            <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-md border border-slate-100">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Galeri Eksplorasi Alat Musik 🎧</h3>
+                        <p class="text-xs sm:text-sm text-slate-500 font-semibold">Klik tombol <strong>"Dengar Suara"</strong> pada setiap kartu untuk mendengar bunyi aslinya!</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="filterInstruments('semua')" data-filter="semua" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">Semua (10)</button>
+                        <button onclick="filterInstruments('ritmis')" data-filter="ritmis" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">🥁 Ritmis (5)</button>
+                        <button onclick="filterInstruments('melodis')" data-filter="melodis" class="filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all">🎹 Melodis (5)</button>
+                    </div>
+                </div>
+
+                <!-- Grid Kartu Alat Musik (Diisi oleh JavaScript) -->
+                <div id="instrumentGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <!-- Kotak Fakta Unik (Miskonsepsi yang Sering Terjadi di Kelas 4) -->
+            <div class="bg-amber-50 border-2 border-amber-300 rounded-3xl p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                <div class="w-12 h-12 rounded-2xl bg-amber-400 text-slate-900 flex items-center justify-center text-2xl shrink-0 shadow">💡</div>
+                <div class="text-sm text-amber-950">
+                    <h4 class="font-display text-lg font-bold mb-1">Tahukah Kamu? Jangan Sampai Tertukar ya!</h4>
+                    <p class="leading-relaxed">
+                        <strong>Angklung</strong> dimainkan dengan cara <em>digoyangkan</em> seperti Marakas, tetapi Angklung adalah alat musik <strong>MELODIS</strong> karena setiap ukuran bambunya menghasilkan nada (do-re-mi). Begitu pula <strong>Saron Gamelan</strong> khas Yogyakarta: cara mainnya <em>dipukul</em>, tetapi termasuk <strong>MELODIS</strong> karena bilah logamnya bernada!
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 3. SECTION STUDIO MUSIK MINI ==================== -->
+        <section id="tab-studio" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-lg border-2 border-indigo-100">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <span class="inline-block bg-indigo-100 text-indigo-700 text-xs font-extrabold px-3 py-1 rounded-full mb-1.5">LABORATORIUM BUNYI</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Studio Musik Mini Suronatan 🎶</h2>
+                        <p class="text-xs sm:text-sm text-slate-600 mt-1">Rasakan bedanya! Mainkan <strong>Melodi</strong> di bagian atas dan padukan dengan <strong>Irama Ritmis</strong> di bagian bawah.</p>
+                    </div>
+
+                    <!-- Pilih Suara Alat Musik Melodis -->
+                    <div class="bg-slate-50 p-2 rounded-2xl border border-slate-200 flex flex-wrap gap-1.5">
+                        <button onclick="setStudioMelodyVoice('pianika')" data-voice="pianika" class="voice-btn px-3 py-2 rounded-xl text-xs font-bold transition-all">🎹 Pianika</button>
+                        <button onclick="setStudioMelodyVoice('saron')" data-voice="saron" class="voice-btn px-3 py-2 rounded-xl text-xs font-bold transition-all">🪘 Saron Jawa</button>
+                        <button onclick="setStudioMelodyVoice('rekorder')" data-voice="rekorder" class="voice-btn px-3 py-2 rounded-xl text-xs font-bold transition-all">🪈 Rekorder</button>
+                    </div>
+                </div>
+
+                <!-- Panduan Lagu Anak & Daerah (Bisa diputar otomatis!) -->
+                <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-200 rounded-2xl p-4 mb-6">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xl">🎼</span>
+                            <h3 class="font-display font-bold text-emerald-900 text-base sm:text-lg">Panduan Not Angka Lagu</h3>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <select id="songSelector" onchange="renderSongGuide()" class="bg-white border-2 border-emerald-300 text-emerald-900 text-xs sm:text-sm font-bold rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-emerald-400">
+                                <option value="gundul">Gundul-Gundul Pacul (Jawa)</option>
+                                <option value="kasihIbu">Kasih Ibu (Lagu Anak)</option>
+                                <option value="twinkle">Bintang Kecil / Twinkle</option>
+                            </select>
+                            <button id="autoPlaySongBtn" onclick="toggleAutoPlaySong()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold px-4 py-1.5 rounded-xl shadow-[0_3px_0_#065f46] flex items-center gap-1.5">
+                                <span id="autoPlayIcon">▶️</span> <span id="autoPlayText">Dengar Contoh</span>
+                            </button>
+                        </div>
+                    </div>
+                    <div id="songNotesDisplay" class="flex flex-wrap gap-1.5 mt-3"></div>
+                    <p class="text-[11px] sm:text-xs text-emerald-800 mt-2 font-semibold">
+                        💻 Di komputer, kamu juga bisa menekan tombol keyboard: <kbd class="bg-white px-1.5 py-0.5 rounded border border-emerald-300">A</kbd> <kbd class="bg-white px-1.5 py-0.5 rounded border border-emerald-300">S</kbd> <kbd class="bg-white px-1.5 py-0.5 rounded border border-emerald-300">D</kbd> <kbd class="bg-white px-1.5 py-0.5 rounded border border-emerald-300">F</kbd> <kbd class="bg-white px-1.5 py-0.5 rounded border border-emerald-300">G</kbd> <kbd class="bg-white px-1.5 py-0.5 rounded border border-emerald-300">H</kbd> <kbd class="bg-white px-1.5 py-0.5 rounded border border-emerald-300">J</kbd> <kbd class="bg-white px-1.5 py-0.5 rounded border border-emerald-300">K</kbd>
+                    </p>
+                </div>
+
+                <!-- BAGIAN 1: Tuts Alat Musik MELODIS -->
+                <div class="mb-7">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="font-display text-lg font-bold text-indigo-800 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-indigo-500"></span>
+                            Bagian MELODIS (Memiliki Tangga Nada 1–1')
+                        </h3>
+                        <span id="lastNotePlayed" class="text-xs font-extrabold px-3 py-1 rounded-full bg-indigo-100 text-indigo-700">Siap dimainkan!</span>
+                    </div>
+
+                    <div id="melodyKeyboard" class="grid grid-cols-4 sm:grid-cols-8 gap-2 sm:gap-2.5">
+                        <!-- Tuts nada Do - Do' dibuat dinamis oleh JS -->
+                    </div>
+                </div>
+
+                <!-- BAGIAN 2: Pad Alat Musik RITMIS -->
+                <div class="pt-5 border-t-2 border-dashed border-slate-200">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                        <h3 class="font-display text-lg font-bold text-orange-700 flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-orange-500"></span>
+                            Bagian RITMIS (Pengatur Ketukan & Irama)
+                        </h3>
+
+                        <!-- Irama Pengiring Otomatis -->
+                        <button id="beatLoopBtn" onclick="toggleBackingBeat()" class="btn-3d bg-orange-500 hover:bg-orange-600 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-xl shadow-[0_3px_0_#9a3412] flex items-center gap-2">
+                            <span id="beatLoopIcon">🥁</span>
+                            <span id="beatLoopText">Nyalakan Irama Pengiring</span>
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <button onclick="hitRhythmPad('dung', this)" class="rhythm-pad bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-2xl p-4 shadow-[0_5px_0_#9a3412] text-center">
+                            <div class="text-3xl mb-1">🪘</div>
+                            <div class="font-display font-bold text-base">Kendang "DUNG"</div>
+                            <div class="text-[11px] text-amber-100 font-semibold">Ketukan Berat • Tombol [1]</div>
+                        </button>
+
+                        <button onclick="hitRhythmPad('tak', this)" class="rhythm-pad bg-gradient-to-br from-orange-400 to-red-500 text-white rounded-2xl p-4 shadow-[0_5px_0_#991b1b] text-center">
+                            <div class="text-3xl mb-1">🥁</div>
+                            <div class="font-display font-bold text-base">Kendang "TAK"</div>
+                            <div class="text-[11px] text-orange-100 font-semibold">Ketukan Nyaring • Tombol [2]</div>
+                        </button>
+
+                        <button onclick="hitRhythmPad('tamborin', this)" class="rhythm-pad bg-gradient-to-br from-pink-500 to-rose-600 text-white rounded-2xl p-4 shadow-[0_5px_0_#9f1239] text-center">
+                            <div class="text-3xl mb-1">🪩</div>
+                            <div class="font-display font-bold text-base">Tamborin "CREK"</div>
+                            <div class="text-[11px] text-pink-100 font-semibold">Digoyang/Tepuk • Tombol [3]</div>
+                        </button>
+
+                        <button onclick="hitRhythmPad('triangle', this)" class="rhythm-pad bg-gradient-to-br from-cyan-500 to-sky-600 text-white rounded-2xl p-4 shadow-[0_5px_0_#075985] text-center">
+                            <div class="text-3xl mb-1">🔺</div>
+                            <div class="font-display font-bold text-base">Triangle "TING"</div>
+                            <div class="text-[11px] text-cyan-100 font-semibold">Dipukul Logam • Tombol [4]</div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4. SECTION GIM PILAH ALAT MUSIK ==================== -->
+        <section id="tab-gim" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-2 border-emerald-100 max-w-3xl mx-auto">
+                <!-- Header Gim -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b-2 border-slate-100 mb-6">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-600">PERMAINAN EDUKATIF</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Pilah Alat Musik! 🎮</h2>
+                    </div>
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="bg-amber-100 text-amber-800 px-3.5 py-1.5 rounded-2xl font-display font-bold text-sm">
+                            ⭐ Skor: <span id="gameScore">0</span>
+                        </div>
+                        <div class="bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-2xl font-display font-bold text-sm">
+                            Soal: <span id="gameProgress">1/10</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Area Bermain -->
+                <div id="gamePlayArea" class="space-y-6">
+                    <!-- Kartu Alat Musik yang Harus Dipilah -->
+                    <div class="bg-gradient-to-b from-slate-50 to-emerald-50/50 border-2 border-dashed border-emerald-300 rounded-3xl p-6 text-center">
+                        <div id="gameCardSvg" class="h-32 sm:h-36 flex items-center justify-center mb-3"></div>
+                        <h3 id="gameCardName" class="font-display text-2xl sm:text-3xl font-bold text-slate-800">Nama Alat Musik</h3>
+                        <p id="gameCardHint" class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">Cara main: ...</p>
+                        <button onclick="playCurrentGameInstrument()" class="mt-4 btn-3d inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white font-bold text-sm px-5 py-2.5 rounded-2xl shadow-[0_4px_0_#0369a1]">
+                            <span>🔊</span> Dengarkan Suaranya Dulu!
+                        </button>
+                    </div>
+
+                    <!-- Kotak Umpan Balik -->
+                    <div id="gameFeedbackBox" class="hidden rounded-2xl p-4 text-sm font-bold text-center"></div>
+
+                    <!-- Dua Keranjang Pilihan -->
+                    <div id="gameChoiceButtons" class="grid sm:grid-cols-2 gap-4">
+                        <button onclick="answerGame('ritmis')" class="btn-3d group bg-gradient-to-br from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white rounded-3xl p-5 shadow-[0_6px_0_#9a3412] flex flex-col items-center gap-1">
+                            <span class="text-4xl group-hover:scale-110 transition-transform">🥁</span>
+                            <span class="font-display text-xl font-bold">Alat Musik RITMIS</span>
+                            <span class="text-xs text-orange-100 font-semibold">Tidak bernada • Pengatur irama</span>
+                        </button>
+
+                        <button onclick="answerGame('melodis')" class="btn-3d group bg-gradient-to-br from-indigo-600 to-sky-500 hover:from-indigo-700 hover:to-sky-600 text-white rounded-3xl p-5 shadow-[0_6px_0_#3730a3] flex flex-col items-center gap-1">
+                            <span class="text-4xl group-hover:scale-110 transition-transform">🎹</span>
+                            <span class="font-display text-xl font-bold">Alat Musik MELODIS</span>
+                            <span class="text-xs text-indigo-100 font-semibold">Bernada (do-re-mi) • Pembawa melodi</span>
+                        </button>
+                    </div>
+
+                    <!-- Tombol Lanjut (muncul setelah menjawab) -->
+                    <div id="gameNextWrapper" class="hidden text-center">
+                        <button onclick="nextGameCard()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-base px-8 py-3 rounded-2xl shadow-[0_4px_0_#065f46]">
+                            Lanjut ke Alat Musik Berikutnya ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Layar Selesai Gim -->
+                <div id="gameResultArea" class="hidden text-center py-6 space-y-5">
+                    <div class="text-6xl">🎉</div>
+                    <h3 class="font-display text-3xl font-bold text-emerald-700">Hebat Sekali!</h3>
+                    <p id="gameFinalText" class="text-base text-slate-600 font-semibold max-w-md mx-auto"></p>
+                    <div class="inline-block bg-amber-50 border-2 border-amber-300 rounded-3xl px-8 py-4">
+                        <span class="block text-xs font-extrabold text-amber-700 uppercase">Skor Akhir Kamu</span>
+                        <span id="gameFinalScore" class="font-display text-4xl font-bold text-amber-600">100</span>
+                    </div>
+                    <div class="flex flex-wrap justify-center gap-3 pt-2">
+                        <button onclick="startSortingGame()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-[0_4px_0_#065f46]">
+                            🔄 Main Lagi
+                        </button>
+                        <button onclick="switchTab('kuis')" class="btn-3d bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-bold px-6 py-3 rounded-2xl shadow-[0_4px_0_#b45309]">
+                            🏆 Lanjut Kuis Evaluasi
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 5. SECTION KUIS EVALUASI ==================== -->
+        <section id="tab-kuis" class="tab-section hidden space-y-6">
+            <div class="bg-white rounded-3xl p-5 sm:p-8 shadow-lg border-2 border-amber-200 max-w-3xl mx-auto">
+
+                <!-- Tampilan Awal Kuis (Input Nama Siswa) -->
+                <div id="quizStartScreen" class="text-center space-y-5 py-4">
+                    <div class="w-20 h-20 mx-auto rounded-3xl bg-amber-100 text-4xl flex items-center justify-center shadow-inner">🏆</div>
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">SD Muhammadiyah Suronatan • Kelas 4</span>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800 mt-1">Kuis Evaluasi Seni Musik</h2>
+                        <p class="text-sm text-slate-600 mt-2 max-w-md mx-auto">
+                            Jawab <strong>10 soal seru</strong> (termasuk soal tebak suara alat musik!) untuk mendapatkan <strong>Sertifikat Mini</strong> atas namamu sendiri.
+                        </p>
+                    </div>
+
+                    <div class="max-w-sm mx-auto space-y-3 text-left bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <div>
+                            <label for="studentNameInput" class="block text-xs font-extrabold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+                            <input id="studentNameInput" type="text" placeholder="Contoh: Aisyah Putri / Ahmad Fauzan" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-bold bg-white">
+                        </div>
+                        <div>
+                            <label for="studentClassInput" class="block text-xs font-extrabold text-slate-700 mb-1">Kelas</label>
+                            <select id="studentClassInput" class="w-full px-4 py-2.5 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:outline-none text-sm font-bold bg-white">
+                                <option value="Kelas 4A">Kelas 4A</option>
+                                <option value="Kelas 4B">Kelas 4B</option>
+                                <option value="Kelas 4C">Kelas 4C</option>
+                                <option value="Kelas 4D">Kelas 4D</option>
+                            </select>
+                        </div>
+                        <p id="quizNameError" class="hidden text-xs font-bold text-rose-600">⚠️ Yuk isi namamu dulu sebelum mulai kuis ya!</p>
+                    </div>
+
+                    <button onclick="startQuiz()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-lg px-8 py-3.5 rounded-2xl shadow-[0_5px_0_#065f46]">
+                        Mulai Kerjakan Kuis 🚀
+                    </button>
+                </div>
+
+                <!-- Tampilan Soal Kuis -->
+                <div id="quizQuestionScreen" class="hidden space-y-5">
+                    <div class="flex items-center justify-between gap-3">
+                        <span id="quizCounterBadge" class="bg-emerald-100 text-emerald-800 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-extrabold">Soal 1 dari 10</span>
+                        <span id="quizStudentBadge" class="text-xs sm:text-sm font-bold text-slate-500">Siswa</span>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full bg-slate-100 h-3 rounded-full overflow-hidden">
+                        <div id="quizProgressBar" class="bg-gradient-to-r from-emerald-500 to-amber-400 h-full rounded-full transition-all duration-300" style="width: 10%"></div>
+                    </div>
+
+                    <!-- Kotak Pertanyaan -->
+                    <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-5 space-y-4">
+                        <p id="quizQuestionText" class="font-display text-lg sm:text-xl font-bold text-slate-800 leading-snug"></p>
+
+                        <!-- Area Audio / Ilustrasi Tambahan (jika soal memiliki audio atau gambar) -->
+                        <div id="quizMediaBox" class="hidden flex flex-col items-center gap-3 pt-2"></div>
+                    </div>
+
+                    <!-- Pilihan Jawaban -->
+                    <div id="quizOptionsBox" class="grid sm:grid-cols-2 gap-3"></div>
+
+                    <!-- Penjelasan Jawaban -->
+                    <div id="quizFeedbackBox" class="hidden rounded-2xl p-4 text-sm font-bold"></div>
+
+                    <!-- Tombol Lanjut -->
+                    <div id="quizNextWrapper" class="hidden text-right">
+                        <button onclick="nextQuizQuestion()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-[0_4px_0_#065f46]">
+                            Soal Selanjutnya ➡️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tampilan Hasil & Sertifikat Mini -->
+                <div id="quizResultScreen" class="hidden space-y-6">
+                    <!-- Kartu Sertifikat Mini SD Muhammadiyah Suronatan -->
+                    <div id="certificateCard" class="relative overflow-hidden rounded-3xl border-4 border-amber-400 bg-gradient-to-br from-emerald-50 via-white to-amber-50 p-6 sm:p-8 text-center shadow-xl">
+                        <!-- Hiasan Sudut -->
+                        <div class="absolute top-3 left-3 text-2xl opacity-30">⭐</div>
+                        <div class="absolute top-3 right-3 text-2xl opacity-30">⭐</div>
+                        <div class="absolute bottom-3 left-3 text-2xl opacity-30">🎵</div>
+                        <div class="absolute bottom-3 right-3 text-2xl opacity-30">🥁</div>
+
+                        <p class="text-xs font-extrabold uppercase tracking-widest text-emerald-700">SERTIFIKAT PENGHARGAAN BELAJAR</p>
+                        <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-800 mt-1">SD MUHAMMADIYAH SURONATAN</h3>
+                        <div class="w-24 h-1 bg-amber-400 mx-auto my-3 rounded-full"></div>
+
+                        <p class="text-xs sm:text-sm text-slate-600 font-semibold">Diberikan dengan bangga kepada:</p>
+                        <h4 id="certStudentName" class="font-display text-2xl sm:text-3xl font-bold text-emerald-700 my-1">Nama Siswa</h4>
+                        <p id="certStudentClass" class="text-xs sm:text-sm font-extrabold text-slate-500 mb-4">Kelas 4</p>
+
+                        <p class="text-xs sm:text-sm text-slate-700 max-w-md mx-auto leading-relaxed">
+                            Telah menyelesaikan evaluasi interaktif materi <strong>Alat Musik Ritmis dan Melodis</strong> pada mata pelajaran Seni Musik dengan hasil:
+                        </p>
+
+                        <div class="my-5 flex flex-wrap justify-center items-center gap-4">
+                            <div class="bg-white border-2 border-emerald-200 rounded-2xl px-6 py-3 shadow-sm">
+                                <span class="block text-[11px] font-extrabold text-slate-400 uppercase">Nilai Akhir</span>
+                                <span id="certScoreValue" class="font-display text-4xl font-bold text-emerald-600">100</span>
+                            </div>
+                            <div class="bg-white border-2 border-amber-200 rounded-2xl px-6 py-3 shadow-sm">
+                                <span class="block text-[11px] font-extrabold text-slate-400 uppercase">Predikat</span>
+                                <span id="certPredicate" class="font-display text-xl font-bold text-amber-600">Sangat Baik 🌟</span>
+                            </div>
+                        </div>
+
+                        <p id="certDateText" class="text-[11px] text-slate-400 font-bold"></p>
+                    </div>
+
+                    <div class="flex flex-wrap justify-center gap-3">
+                        <button onclick="resetQuiz()" class="btn-3d bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-[0_4px_0_#065f46]">
+                            🔄 Ulangi Kuis
+                        </button>
+                        <button onclick="switchTab('studio')" class="btn-3d bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-[0_4px_0_#3730a3]">
+                            🎹 Main di Studio Mini
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="mt-10 border-t border-emerald-100 bg-white/80 py-5 text-center px-4">
+        <p class="text-xs sm:text-sm font-bold text-emerald-800">
+            ☀️ Media Pembelajaran Interaktif Seni Musik Kelas 4 — SD Muhammadiyah Suronatan, Yogyakarta
+        </p>
+        <p class="text-[11px] text-slate-500 mt-1">
+            Belajar dengan gembira, mengenal budaya Nusantara, dan berkarya dengan nada & irama.
+        </p>
+    </footer>
+
+    <!-- Toast Notifikasi Non-Blocking (Pengganti alert) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden max-w-xs bg-slate-900 text-white text-xs sm:text-sm font-bold px-4 py-3 rounded-2xl shadow-xl items-center gap-2">
+        <span id="toastText"></span>
+    </div>
+
+    <!-- ==================== SCRIPT APLIKASI ==================== -->
+    <script>
+        /* =====================================================================
+           1. DATA ALAT MUSIK (5 RITMIS + 5 MELODIS) & ILUSTRASI SVG
+           ===================================================================== */
+
+        // Koleksi ilustrasi SVG vektor ramah anak agar tajam di semua layar tanpa URL gambar eksternal
+        const SVG_ICONS = {
+            kendang: `
+                <svg viewBox="0 0 120 80" class="w-full h-full max-w-[130px]" fill="none">
+                    <!-- Badan Kendang Jawa -->
+                    <path d="M22 20 C45 8, 75 8, 98 24 L98 56 C75 72, 45 72, 22 60 Z" fill="#B45309" stroke="#78350F" stroke-width="3"/>
+                    <!-- Tali kulit pengencang (janget) -->
+                    <path d="M26 22 L42 63 M42 15 L60 66 M60 14 L78 65 M78 18 L94 56" stroke="#FEF3C7" stroke-width="2.5" stroke-linecap="round"/>
+                    <path d="M26 58 L42 15 M42 63 L60 14 M60 66 L78 18 M78 65 L94 24" stroke="#FDE68A" stroke-width="2" stroke-linecap="round"/>
+                    <!-- Membran Kiri & Kanan -->
+                    <ellipse cx="22" cy="40" rx="8" ry="20" fill="#FDE68A" stroke="#78350F" stroke-width="3"/>
+                    <ellipse cx="98" cy="40" rx="6" ry="16" fill="#FDE68A" stroke="#78350F" stroke-width="3"/>
+                </svg>`,
+            tamborin: `
+                <svg viewBox="0 0 100 90" class="w-full h-full max-w-[110px]" fill="none">
+                    <!-- Bingkai kayu lingkaran -->
+                    <circle cx="50" cy="45" r="34" fill="#FEF3C7" stroke="#D97706" stroke-width="8"/>
+                    <circle cx="50" cy="45" r="24" stroke="#F59E0B" stroke-width="2" stroke-dasharray="4 4"/>
+                    <!-- Keping logam (kecrek) di sekeliling -->
+                    <ellipse cx="50" cy="11" rx="8" ry="4" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+                    <ellipse cx="50" cy="79" rx="8" ry="4" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+                    <ellipse cx="16" cy="45" rx="4" ry="8" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+                    <ellipse cx="84" cy="45" rx="4" ry="8" fill="#CBD5E1" stroke="#475569" stroke-width="2"/>
+                    <circle cx="26" cy="21" r="5" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                    <circle cx="74" cy="21" r="5" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                    <circle cx="26" cy="69" r="5" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                    <circle cx="74" cy="69" r="5" fill="#E2E8F0" stroke="#475569" stroke-width="2"/>
+                </svg>`,
+            triangle: `
+                <svg viewBox="0 0 100 90" class="w-full h-full max-w-[105px]" fill="none">
+                    <!-- Tali pegangan -->
+                    <path d="M50 4 L50 18" stroke="#F59E0B" stroke-width="3" stroke-linecap="round"/>
+                    <!-- Segitiga logam dengan celah di sudut bawah kanan -->
+                    <path d="M50 18 L18 74 L74 74" stroke="#64748B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M50 18 L82 70" stroke="#94A3B8" stroke-width="6" stroke-linecap="round"/>
+                    <!-- Batang pemukul -->
+                    <line x1="65" y1="35" x2="94" y2="20" stroke="#0EA5E9" stroke-width="4.5" stroke-linecap="round"/>
+                    <!-- Efek kilau bunyi -->
+                    <path d="M84 44 L92 46 M82 54 L90 58" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round"/>
+                </svg>`,
+            marakas: `
+                <svg viewBox="0 0 110 90" class="w-full h-full max-w-[115px]" fill="none">
+                    <!-- Marakas Kiri -->
+                    <g transform="rotate(-25 38 45)">
+                        <rect x="33" y="50" width="10" height="30" rx="5" fill="#D97706" stroke="#78350F" stroke-width="2.5"/>
+                        <ellipse cx="38" cy="34" rx="18" ry="21" fill="#F43F5E" stroke="#9F1239" stroke-width="3"/>
+                        <path d="M22 34 Q38 42 54 34" stroke="#FDE047" stroke-width="4" fill="none"/>
+                    </g>
+                    <!-- Marakas Kanan -->
+                    <g transform="rotate(25 72 45)">
+                        <rect x="67" y="50" width="10" height="30" rx="5" fill="#D97706" stroke="#78350F" stroke-width="2.5"/>
+                        <ellipse cx="72" cy="34" rx="18" ry="21" fill="#10B981" stroke="#065F46" stroke-width="3"/>
+                        <path d="M56 34 Q72 42 88 34" stroke="#FDE047" stroke-width="4" fill="none"/>
+                    </g>
+                </svg>`,
+            tifa: `
+                <svg viewBox="0 0 100 90" class="w-full h-full max-w-[105px]" fill="none">
+                    <!-- Pegangan samping khas Tifa Papua -->
+                    <path d="M64 38 C76 38, 76 58, 64 58" stroke="#78350F" stroke-width="5" fill="none" stroke-linecap="round"/>
+                    <!-- Badan Tifa ramping di tengah -->
+                    <path d="M32 14 C35 38, 37 46, 30 78 L66 78 C59 46, 61 38, 64 14 Z" fill="#92400E" stroke="#451A03" stroke-width="3"/>
+                    <!-- Ukiran motif tradisional -->
+                    <path d="M34 55 L42 48 L50 55 L58 48 L63 55" stroke="#FDE68A" stroke-width="2.5" stroke-linejoin="round"/>
+                    <path d="M32 68 L41 62 L49 68 L57 62 L64 68" stroke="#F59E0B" stroke-width="2.5" stroke-linejoin="round"/>
+                    <!-- Membran kulit atas -->
+                    <ellipse cx="48" cy="14" rx="16" ry="6" fill="#FEF3C7" stroke="#451A03" stroke-width="3"/>
+                </svg>`,
+            pianika: `
+                <svg viewBox="0 0 130 80" class="w-full h-full max-w-[135px]" fill="none">
+                    <!-- Selang tiup -->
+                    <path d="M18 40 C6 40, 6 20, 22 18 L34 18" stroke="#E2E8F0" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="30" y="14" width="10" height="8" rx="3" fill="#38BDF8"/>
+                    <!-- Badan Pianika -->
+                    <rect x="20" y="24" width="96" height="44" rx="8" fill="#0284C7" stroke="#0369A1" stroke-width="3"/>
+                    <!-- Tuts Putih -->
+                    <rect x="28" y="34" width="10" height="28" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                    <rect x="39" y="34" width="10" height="28" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                    <rect x="50" y="34" width="10" height="28" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                    <rect x="61" y="34" width="10" height="28" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                    <rect x="72" y="34" width="10" height="28" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                    <rect x="83" y="34" width="10" height="28" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                    <rect x="94" y="34" width="10" height="28" rx="2" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1"/>
+                    <!-- Tuts Hitam -->
+                    <rect x="35" y="34" width="6" height="16" rx="1.5" fill="#1E293B"/>
+                    <rect x="46" y="34" width="6" height="16" rx="1.5" fill="#1E293B"/>
+                    <rect x="68" y="34" width="6" height="16" rx="1.5" fill="#1E293B"/>
+                    <rect x="79" y="34" width="6" height="16" rx="1.5" fill="#1E293B"/>
+                    <rect x="90" y="34" width="6" height="16" rx="1.5" fill="#1E293B"/>
+                </svg>`,
+            rekorder: `
+                <svg viewBox="0 0 130 75" class="w-full h-full max-w-[135px]" fill="none">
+                    <!-- Badan Suling / Rekorder miring -->
+                    <g transform="rotate(-18 65 38)">
+                        <path d="M12 34 L26 30 L114 32 L118 44 L26 44 L12 40 Z" fill="#FEF3C7" stroke="#B45309" stroke-width="2.5" stroke-linejoin="round"/>
+                        <!-- Cincin sambungan -->
+                        <rect x="36" y="30" width="5" height="14" fill="#F59E0B"/>
+                        <rect x="96" y="31" width="5" height="13" fill="#F59E0B"/>
+                        <!-- Lubang nada -->
+                        <circle cx="48" cy="37" r="2.3" fill="#451A03"/>
+                        <circle cx="57" cy="37" r="2.3" fill="#451A03"/>
+                        <circle cx="66" cy="37" r="2.3" fill="#451A03"/>
+                        <circle cx="75" cy="37" r="2.3" fill="#451A03"/>
+                        <circle cx="84" cy="37" r="2.3" fill="#451A03"/>
+                        <circle cx="91" cy="37" r="2.3" fill="#451A03"/>
+                    </g>
+                </svg>`,
+            angklung: `
+                <svg viewBox="0 0 110 90" class="w-full h-full max-w-[115px]" fill="none">
+                    <!-- Rangka bambu -->
+                    <line x1="20" y1="74" x2="90" y2="74" stroke="#A16207" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="26" y1="16" x2="26" y2="76" stroke="#CA8A04" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="84" y1="26" x2="84" y2="76" stroke="#CA8A04" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="22" y1="22" x2="88" y2="32" stroke="#A16207" stroke-width="4" stroke-linecap="round"/>
+                    <!-- Tabung Bambu 1 (Besar) -->
+                    <path d="M40 12 L52 14 L52 72 L40 72 Z" fill="#FDE047" stroke="#A16207" stroke-width="2.5"/>
+                    <path d="M40 44 L52 44" stroke="#A16207" stroke-width="2.5"/>
+                    <!-- Tabung Bambu 2 (Kecil) -->
+                    <path d="M62 24 L72 26 L72 72 L62 72 Z" fill="#FEF08A" stroke="#A16207" stroke-width="2.5"/>
+                    <path d="M62 50 L72 50" stroke="#A16207" stroke-width="2.5"/>
+                    <!-- Tali pengikat rotan -->
+                    <circle cx="26" cy="23" r="3.5" fill="#713F12"/>
+                    <circle cx="84" cy="32" r="3.5" fill="#713F12"/>
+                </svg>`,
+            saron: `
+                <svg viewBox="0 0 130 85" class="w-full h-full max-w-[135px]" fill="none">
+                    <!-- Rancakan / Wadah kayu gamelan Yogyakarta -->
+                    <path d="M14 44 L116 44 L106 72 L24 72 Z" fill="#991B1B" stroke="#7F1D1D" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M22 58 L108 58" stroke="#FBBF24" stroke-width="3" stroke-dasharray="6 4"/>
+                    <!-- 7 Bilah Perunggu Bernada -->
+                    <rect x="20" y="34" width="12" height="10" rx="2" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                    <rect x="34" y="34" width="12" height="10" rx="2" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
+                    <rect x="48" y="34" width="12" height="10" rx="2" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                    <rect x="62" y="34" width="12" height="10" rx="2" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
+                    <rect x="76" y="34" width="12" height="10" rx="2" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                    <rect x="90" y="34" width="12" height="10" rx="2" fill="#FBBF24" stroke="#92400E" stroke-width="2"/>
+                    <rect x="104" y="34" width="10" height="10" rx="2" fill="#F59E0B" stroke="#92400E" stroke-width="2"/>
+                    <!-- Tabuh / Pemukul kayu Saron -->
+                    <line x1="78" y1="22" x2="112" y2="10" stroke="#78350F" stroke-width="4" stroke-linecap="round"/>
+                    <rect x="70" y="16" width="12" height="14" rx="3" transform="rotate(-20 76 23)" fill="#D97706" stroke="#78350F" stroke-width="2"/>
+                </svg>`,
+            gitar: `
+                <svg viewBox="0 0 130 80" class="w-full h-full max-w-[135px]" fill="none">
+                    <!-- Badan Gitar -->
+                    <circle cx="42" cy="44" r="24" fill="#F59E0B" stroke="#92400E" stroke-width="3"/>
+                    <circle cx="64" cy="44" r="16" fill="#F59E0B" stroke="#92400E" stroke-width="3"/>
+                    <!-- Tutup tengah agar menyatu -->
+                    <rect x="42" y="29" width="22" height="30" fill="#F59E0B"/>
+                    <!-- Lubang suara -->
+                    <circle cx="55" cy="44" r="8" fill="#451A03" stroke="#FDE68A" stroke-width="2"/>
+                    <!-- Bridge -->
+                    <rect x="30" y="36" width="5" height="16" rx="2" fill="#78350F"/>
+                    <!-- Leher & Kepala Gitar -->
+                    <rect x="76" y="39" width="38" height="10" fill="#78350F"/>
+                    <rect x="112" y="36" width="12" height="16" rx="3" fill="#92400E"/>
+                    <!-- Senar -->
+                    <line x1="34" y1="41" x2="116" y2="41" stroke="#FEF3C7" stroke-width="1"/>
+                    <line x1="34" y1="44" x2="116" y2="44" stroke="#FEF3C7" stroke-width="1"/>
+                    <line x1="34" y1="47" x2="116" y2="47" stroke="#FEF3C7" stroke-width="1"/>
+                </svg>`
+        };
+
+        // Data lengkap 10 alat musik untuk Materi & Gim Pilah
+        const INSTRUMENTS = [
+            {
+                id: 'kendang',
+                name: 'Kendang',
+                type: 'ritmis',
+                origin: 'Jawa & Yogyakarta',
+                howToPlay: 'Dipukul dengan telapak tangan',
+                desc: 'Pengatur irama utama dalam gamelan Jawa. Menghasilkan bunyi khas "dung" dan "tak" tanpa tangga nada.',
+                fact: 'Di Yogyakarta, kendang sering disebut pemimpin irama dalam pertunjukan gamelan!',
+                soundLabel: 'Bunyi: Dung - Tak - Dung'
+            },
+            {
+                id: 'tamborin',
+                name: 'Tamborin / Rebana',
+                type: 'ritmis',
+                origin: 'Nusantara & Timur Tengah',
+                howToPlay: 'Ditepuk atau digoyangkan',
+                desc: 'Memiliki keping logam di pinggir bingkai kayu yang berbunyi gemerincing "crek-crek" mengikuti ketukan lagu.',
+                fact: 'Rebana dan tamborin sangat populer untuk mengiringi lagu-lagu islami dan hadroh!',
+                soundLabel: 'Bunyi: Cek - Crek - Cek'
+            },
+            {
+                id: 'triangle',
+                name: 'Triangle',
+                type: 'ritmis',
+                origin: 'Eropa / Musik Ansambel',
+                howToPlay: 'Dipukul dengan batang logam',
+                desc: 'Berbentuk segitiga dari baja dengan satu sudut terbuka. Menghasilkan dentingan nyaring "ting!" sebagai penanda ketukan.',
+                fact: 'Meskipun suaranya nyaring, triangle hanya punya satu jenis denting dan tidak bertangga nada.',
+                soundLabel: 'Bunyi: Ting... Ting...'
+            },
+            {
+                id: 'marakas',
+                name: 'Marakas',
+                type: 'ritmis',
+                origin: 'Amerika Latin / Ansambel',
+                howToPlay: 'Digoyangkan dengan tangan',
+                desc: 'Diisi biji-bijian kering atau manik-manik di dalam wadah tertutup sehingga menimbulkan suara gemerisik ritmis.',
+                fact: 'Kamu bisa membuat marakas sederhana dari botol bekas yang diisi beras atau kacang hijau!',
+                soundLabel: 'Bunyi: Syek - Syek - Syek'
+            },
+            {
+                id: 'tifa',
+                name: 'Tifa',
+                type: 'ritmis',
+                origin: 'Papua & Maluku',
+                howToPlay: 'Dipukul dengan tangan',
+                desc: 'Alat musik pukul tradisional berbentuk tabung ramping dari kayu berukir yang mengiringi tarian daerah Papua & Maluku.',
+                fact: 'Bagian atas tifa biasanya dilapisi kulit agar suaranya nyaring dan bertenaga.',
+                soundLabel: 'Bunyi: Dum - Dum - Pak'
+            },
+            {
+                id: 'pianika',
+                name: 'Pianika',
+                type: 'melodis',
+                origin: 'Musik Sekolah Modern',
+                howToPlay: 'Ditiup & ditekan tutsnya',
+                desc: 'Alat musik tiup bertuts seperti piano mini. Dapat memainkan nada lengkap do-re-mi-fa-sol-la-si-do.',
+                fact: 'Pianika adalah sahabat terbaik siswa SD untuk belajar memainkan lagu nasional!',
+                soundLabel: 'Nada: Do - Re - Mi - Sol'
+            },
+            {
+                id: 'rekorder',
+                name: 'Rekorder (Suling)',
+                type: 'melodis',
+                origin: 'Musik Ansambel Sekolah',
+                howToPlay: 'Ditiup & ditutup lubangnya',
+                desc: 'Alat musik tiup yang tinggi-rendah nadanya diatur dengan membuka dan menutup lubang menggunakan jari.',
+                fact: 'Cara meniup rekorder yang baik adalah lembut seperti mengucapkan huruf "tu-tu-tu".',
+                soundLabel: 'Nada: Sol - Mi - Fa - Sol'
+            },
+            {
+                id: 'angklung',
+                name: 'Angklung',
+                type: 'melodis',
+                origin: 'Jawa Barat (UNESCO)',
+                howToPlay: 'Digoyangkan dengan tangan',
+                desc: 'Terbuat dari bambu yang dipotong khusus agar setiap angklung berbunyi sesuai satu nada tertentu.',
+                fact: 'Angklung telah diakui UNESCO sebagai Warisan Budaya Dunia asli Indonesia!',
+                soundLabel: 'Nada: Do - Mi - Sol - Do\''
+            },
+            {
+                id: 'saron',
+                name: 'Saron (Gamelan)',
+                type: 'melodis',
+                origin: 'Yogyakarta & Jawa Tengah',
+                howToPlay: 'Dipukul bilahnya dengan tabuh',
+                desc: 'Salah satu alat musik gamelan yang memiliki bilah logam bernada (laras Slendro / Pelog) untuk membawakan melodi.',
+                fact: 'Saat memainkan saron, tangan kiri memencet bilah sebelumnya (memathet) agar nada terdengar rapi.',
+                soundLabel: 'Nada: Pelog Jawa (1-3-4-5)'
+            },
+            {
+                id: 'gitar',
+                name: 'Gitar Akustik',
+                type: 'melodis',
+                origin: 'Musik Modern & Rakyat',
+                howToPlay: 'Dipetik senarnya',
+                desc: 'Memiliki 6 senar yang bisa menghasilkan nada melodi sekaligus iringan akor saat ditekan di papan fret.',
+                fact: 'Lubang bulat di tengah badan gitar berfungsi sebagai ruang resonansi agar suaranya lantang.',
+                soundLabel: 'Nada: Petikan Do-Mi-Sol'
+            }
+        ];
+
+        /* =====================================================================
+           2. MESIN AUDIO INTERAKTIF (TONE.JS)
+           ===================================================================== */
+        let isSoundEnabled = true;
+        let audioReady = false;
+        let synths = {};
+
+        // Inisialisasi synthesizer Tone.js secara aman saat interaksi pertama pengguna
+        async function ensureAudio() {
+            if (!isSoundEnabled) return false;
+            try {
+                if (Tone.context.state !== 'running') {
+                    await Tone.start();
+                }
+                if (!audioReady) {
+                    // 1. Kendang Dung (Membrane rendah)
+                    synths.dung = new Tone.MembraneSynth({
+                        pitchDecay: 0.08,
+                        octaves: 4,
+                        envelope: { attack: 0.005, decay: 0.35, sustain: 0.01, release: 0.35 }
+                    }).toDestination();
+                    synths.dung.volume.value = -2;
+
+                    // 2. Kendang Tak (Membrane tinggi & cepat)
+                    synths.tak = new Tone.MembraneSynth({
+                        pitchDecay: 0.015,
+                        octaves: 2,
+                        envelope: { attack: 0.001, decay: 0.08, sustain: 0, release: 0.08 }
+                    }).toDestination();
+                    synths.tak.volume.value = -4;
+
+                    // 3. Tamborin & Marakas (Filtered Noise)
+                    const tambFilter = new Tone.Filter(4800, "highpass").toDestination();
+                    synths.tamborin = new Tone.NoiseSynth({
+                        noise: { type: "white" },
+                        envelope: { attack: 0.004, decay: 0.14, sustain: 0 }
+                    }).connect(tambFilter);
+                    synths.tamborin.volume.value = -8;
+
+                    const marakasFilter = new Tone.Filter(5500, "bandpass").toDestination();
+                    synths.marakas = new Tone.NoiseSynth({
+                        noise: { type: "pink" },
+                        envelope: { attack: 0.01, decay: 0.07, sustain: 0 }
+                    }).connect(marakasFilter);
+                    synths.marakas.volume.value = -4;
+
+                    // 4. Triangle (MetalSynth nyaring)
+                    synths.triangle = new Tone.MetalSynth({
+                        frequency: 1150,
+                        envelope: { attack: 0.001, decay: 0.75, release: 0.45 },
+                        harmonicity: 5.1,
+                        modulationIndex: 14,
+                        resonance: 4200,
+                        octaves: 1.4
+                    }).toDestination();
+                    synths.triangle.volume.value = -12;
+
+                    // 5. Pianika (Sawtooth lembut lewat filter lowpass)
+                    const pianikaFilter = new Tone.Filter(1800, "lowpass").toDestination();
+                    synths.pianika = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sawtooth" },
+                        envelope: { attack: 0.04, decay: 0.12, sustain: 0.55, release: 0.25 }
+                    }).connect(pianikaFilter);
+                    synths.pianika.volume.value = -8;
+
+                    // 6. Rekorder / Suling (Triangle halus)
+                    synths.rekorder = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.07, decay: 0.1, sustain: 0.65, release: 0.28 }
+                    }).toDestination();
+                    synths.rekorder.volume.value = -5;
+
+                    // 7. Saron Gamelan (FM perunggu cerah)
+                    synths.saron = new Tone.PolySynth(Tone.FMSynth, {
+                        harmonicity: 3.02,
+                        modulationIndex: 9,
+                        envelope: { attack: 0.002, decay: 0.65, sustain: 0.04, release: 0.6 }
+                    }).toDestination();
+                    synths.saron.volume.value = -7;
+
+                    // 8. Angklung (Bambu lembut dengan efek getar / tremolo)
+                    synths.angklung = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "sine" },
+                        envelope: { attack: 0.008, decay: 0.1, sustain: 0.05, release: 0.15 }
+                    }).toDestination();
+                    synths.angklung.volume.value = -6;
+
+                    // 9. Gitar (Pluck hangat)
+                    synths.gitar = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.005, decay: 0.45, sustain: 0.02, release: 0.35 }
+                    }).toDestination();
+                    synths.gitar.volume.value = -5;
+
+                    // 10. Efek Benar / Salah untuk Gim & Kuis
+                    synths.sfx = new Tone.PolySynth(Tone.Synth, {
+                        oscillator: { type: "triangle" },
+                        envelope: { attack: 0.01, decay: 0.15, sustain: 0.1, release: 0.2 }
+                    }).toDestination();
+                    synths.sfx.volume.value = -7;
+
+                    audioReady = true;
+                }
+                return true;
+            } catch (err) {
+                console.warn("Audio belum siap:", err);
+                return false;
+            }
+        }
+
+        // Toggle suara global
+        function toggleSound() {
+            isSoundEnabled = !isSoundEnabled;
+            document.getElementById('soundIcon').textContent = isSoundEnabled ? '🔊' : '🔇';
+            document.getElementById('soundLabel').textContent = isSoundEnabled ? 'Suara Aktif' : 'Suara Mati';
+            if (!isSoundEnabled) {
+                stopBackingBeat();
+                stopAutoPlaySong();
+            }
+            showToast(isSoundEnabled ? '🔊 Suara diaktifkan!' : '🔇 Suara dimatikan.');
+        }
+
+        // Efek suara jawaban benar/salah
+        async function playFeedbackSfx(isCorrect) {
+            if (!(await ensureAudio())) return;
+            const now = Tone.now();
+            if (isCorrect) {
+                synths.sfx.triggerAttackRelease("C5", "16n", now);
+                synths.sfx.triggerAttackRelease("E5", "16n", now + 0.09);
+                synths.sfx.triggerAttackRelease("G5", "8n", now + 0.18);
+            } else {
+                synths.sfx.triggerAttackRelease("E3", "16n", now);
+                synths.sfx.triggerAttackRelease("C3", "8n", now + 0.14);
+            }
+        }
+
+        // Memainkan contoh bunyi khas untuk masing-masing dari 10 alat musik
+        async function playDemoInstrument(id, cardBtn = null) {
+            if (!(await ensureAudio())) {
+                showToast("🔇 Aktifkan tombol suara di pojok kanan atas ya!");
+                return;
+            }
+
+            // Animasi visual tombol/gelombang jika ada
+            if (cardBtn) {
+                cardBtn.classList.add('animate-beat');
+                setTimeout(() => cardBtn.classList.remove('animate-beat'), 400);
+            }
+
+            const now = Tone.now();
+            switch (id) {
+                case 'kendang':
+                    // Pola kendang: Dung - Tak - Dung - Dung - Tak
+                    synths.dung.triggerAttackRelease("G1", "8n", now);
+                    synths.tak.triggerAttackRelease("F4", "16n", now + 0.25);
+                    synths.dung.triggerAttackRelease("G1", "8n", now + 0.45);
+                    synths.dung.triggerAttackRelease("A1", "8n", now + 0.65);
+                    synths.tak.triggerAttackRelease("F4", "16n", now + 0.9);
+                    break;
+                case 'tamborin':
+                    // Pola tamborin: tepuk + gemerincing
+                    synths.tak.triggerAttackRelease("C4", "32n", now);
+                    synths.tamborin.triggerAttackRelease("16n", now);
+                    synths.tamborin.triggerAttackRelease("16n", now + 0.22);
+                    synths.tak.triggerAttackRelease("C4", "32n", now + 0.44);
+                    synths.tamborin.triggerAttackRelease("8n", now + 0.44);
+                    synths.tamborin.triggerAttackRelease("16n", now + 0.68);
+                    break;
+                case 'triangle':
+                    synths.triangle.triggerAttackRelease("16n", now);
+                    synths.triangle.triggerAttackRelease("16n", now + 0.55);
+                    break;
+                case 'marakas':
+                    [0, 0.15, 0.3, 0.5, 0.65, 0.8].forEach(t => {
+                        synths.marakas.triggerAttackRelease("32n", now + t);
+                    });
+                    break;
+                case 'tifa':
+                    synths.dung.triggerAttackRelease("C2", "8n", now);
+                    synths.dung.triggerAttackRelease("C2", "8n", now + 0.24);
+                    synths.tak.triggerAttackRelease("D4", "16n", now + 0.48);
+                    synths.dung.triggerAttackRelease("C2", "8n", now + 0.72);
+                    break;
+                case 'pianika':
+                    // Melodi ceria Do-Re-Mi-Sol-Mi-Do
+                    [
+                        ["C4", 0], ["D4", 0.2], ["E4", 0.4], ["G4", 0.6], ["E4", 0.85], ["C4", 1.05]
+                    ].forEach(([n, t]) => synths.pianika.triggerAttackRelease(n, "8n", now + t));
+                    break;
+                case 'rekorder':
+                    // Melodi lembut suling
+                    [
+                        ["G4", 0], ["E4", 0.25], ["F4", 0.5], ["G4", 0.75], ["C5", 1.05]
+                    ].forEach(([n, t]) => synths.rekorder.triggerAttackRelease(n, "8n", now + t));
+                    break;
+                case 'angklung':
+                    // Efek getaran bambu (tremolo oktaf) pada nada C - E - G - C'
+                    const angklungNotes = [["C5", "C6", 0], ["E5", "E6", 0.38], ["G5", "G6", 0.76], ["C6", "C5", 1.14]];
+                    angklungNotes.forEach(([n1, n2, start]) => {
+                        for (let i = 0; i < 4; i++) {
+                            synths.angklung.triggerAttackRelease([n1, n2], "32n", now + start + i * 0.065);
+                        }
+                    });
+                    break;
+                case 'saron':
+                    // Frasa singkat Gundul-Gundul Pacul (1-3-1-3-4-5)
+                    [
+                        ["C5", 0], ["E5", 0.22], ["C5", 0.44], ["E5", 0.66], ["F5", 0.88], ["G5", 1.1]
+                    ].forEach(([n, t]) => synths.saron.triggerAttackRelease(n, "8n", now + t));
+                    break;
+                case 'gitar':
+                    // Petikan arpeggio C Mayor
+                    [
+                        ["C4", 0], ["E4", 0.16], ["G4", 0.32], ["C5", 0.48], ["G4", 0.68], ["E4", 0.84], ["C4", 1.0]
+                    ].forEach(([n, t]) => synths.gitar.triggerAttackRelease(n, "8n", now + t));
+                    break;
+            }
+        }
+
+        /* =====================================================================
+           3. NAVIGASI TAB & UTILITAS UI
+           ===================================================================== */
+        let currentTab = 'beranda';
+
+        function switchTab(tabId) {
+            // Hentikan audio loop studio jika berpindah dari studio
+            if (currentTab === 'studio' && tabId !== 'studio') {
+                stopBackingBeat();
+                stopAutoPlaySong();
+            }
+
+            currentTab = tabId;
+
+            // Tampilkan hanya section aktif
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+
+            // Perbarui warna tombol navigasi
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                const isActive = btn.dataset.tab === tabId;
+                btn.className = isActive
+                    ? 'nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow-md'
+                    : 'nav-btn flex-shrink-0 flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-700';
+            });
+
+            // Jika masuk gim pertama kali, mulai gim
+            if (tabId === 'gim' && gameDeck.length === 0) {
+                startSortingGame();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Toast notifikasi pengganti alert()
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = msg;
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 2600);
+        }
+
+        // Efek perayaan confetti saat menyelesaikan gim atau kuis
+        function launchConfetti() {
+            const colors = ['#10B981', '#F59E0B', '#3B82F6', '#EC4899', '#8B5CF6', '#F97316'];
+            for (let i = 0; i < 45; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                piece.style.left = Math.random() * 100 + 'vw';
+                piece.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+                piece.style.width = (7 + Math.random() * 6) + 'px';
+                piece.style.height = (7 + Math.random() * 6) + 'px';
+                document.body.appendChild(piece);
+                setTimeout(() => piece.remove(), 4200);
+            }
+        }
+
+        /* =====================================================================
+           4. MODUL MATERI: GALERI EKSPLORASI ALAT MUSIK
+           ===================================================================== */
+        let activeFilter = 'semua';
+
+        function filterInstruments(type) {
+            activeFilter = type;
+
+            // Update style tombol filter
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                const active = btn.dataset.filter === type;
+                btn.className = active
+                    ? 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-emerald-600 text-white shadow'
+                    : 'filter-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-slate-100 hover:bg-slate-200 text-slate-700';
+            });
+
+            const list = type === 'semua' ? INSTRUMENTS : INSTRUMENTS.filter(i => i.type === type);
+            const grid = document.getElementById('instrumentGrid');
+
+            grid.innerHTML = list.map(item => {
+                const isRitmis = item.type === 'ritmis';
+                const badgeClass = isRitmis
+                    ? 'bg-orange-100 text-orange-700 border-orange-200'
+                    : 'bg-indigo-100 text-indigo-700 border-indigo-200';
+                const btnClass = isRitmis
+                    ? 'bg-orange-500 hover:bg-orange-600 shadow-[0_4px_0_#9a3412]'
+                    : 'bg-indigo-600 hover:bg-indigo-700 shadow-[0_4px_0_#3730a3]';
+                const borderHover = isRitmis ? 'hover:border-orange-300' : 'hover:border-indigo-300';
+
+                return `
+                    <article class="flex flex-col justify-between bg-slate-50/70 rounded-3xl p-5 border-2 border-slate-100 ${borderHover} transition-all hover:shadow-md">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="px-3 py-1 rounded-full text-[11px] font-extrabold uppercase border ${badgeClass}">
+                                    ${isRitmis ? '🥁 Ritmis' : '🎹 Melodis'}
+                                </span>
+                                <span class="text-[11px] font-bold text-slate-400">${item.origin}</span>
+                            </div>
+
+                            <!-- Area SVG Alat Musik -->
+                            <div class="bg-white rounded-2xl p-4 h-32 flex items-center justify-center border border-slate-100 mb-4 shadow-inner">
+                                ${SVG_ICONS[item.id]}
+                            </div>
+
+                            <h4 class="font-display text-xl font-bold text-slate-800">${item.name}</h4>
+                            <p class="text-xs font-extrabold text-emerald-700 mt-0.5 mb-2">✋ Cara main: ${item.howToPlay}</p>
+                            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-3">${item.desc}</p>
+
+                            <div class="bg-amber-50/80 border border-amber-200 rounded-xl p-2.5 text-[11px] sm:text-xs text-amber-900 mb-4">
+                                <strong>✨ Tahukah kamu?</strong> ${item.fact}
+                            </div>
+                        </div>
+
+                        <button onclick="playDemoInstrument('${item.id}', this)" class="btn-3d w-full ${btnClass} text-white font-display font-bold text-sm py-2.5 px-4 rounded-2xl flex items-center justify-center gap-2">
+                            <span>🔊</span> Dengar Suara
+                            <span class="text-[11px] font-body font-semibold opacity-90 hidden sm:inline">(${item.soundLabel})</span>
+                        </button>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        /* =====================================================================
+           5. MODUL STUDIO MUSIK MINI (MELODIS + RITMIS + LAGU DAERAH)
+           ===================================================================== */
+        let studioMelodyVoice = 'pianika';
+        let backingBeatInterval = null;
+        let beatStep = 0;
+        let autoPlayTimers = [];
+        let isAutoPlayingSong = false;
+
+        // 8 Nada Tangga Nada C Mayor (Do - Do')
+        const MELODY_KEYS = [
+            { note: 'C4', solfege: 'Do', num: '1', key: 'A', color: 'from-rose-500 to-red-500 shadow-[0_6px_0_#9f1239]' },
+            { note: 'D4', solfege: 'Re', num: '2', key: 'S', color: 'from-orange-500 to-amber-500 shadow-[0_6px_0_#9a3412]' },
+            { note: 'E4', solfege: 'Mi', num: '3', key: 'D', color: 'from-amber-400 to-yellow-500 shadow-[0_6px_0_#a16207]' },
+            { note: 'F4', solfege: 'Fa', num: '4', key: 'F', color: 'from-emerald-500 to-green-600 shadow-[0_6px_0_#065f46]' },
+            { note: 'G4', solfege: 'Sol', num: '5', key: 'G', color: 'from-cyan-500 to-sky-600 shadow-[0_6px_0_#075985]' },
+            { note: 'A4', solfege: 'La', num: '6', key: 'H', color: 'from-blue-500 to-indigo-600 shadow-[0_6px_0_#3730a3]' },
+            { note: 'B4', solfege: 'Si', num: '7', key: 'J', color: 'from-violet-500 to-purple-600 shadow-[0_6px_0_#5b21b6]' },
+            { note: 'C5', solfege: "Do'", num: "1'", key: 'K', color: 'from-pink-500 to-fuchsia-600 shadow-[0_6px_0_#86198f]' },
+        ];
+
+        // Koleksi Panduan Lagu Sederhana (indeks mengacu ke MELODY_KEYS 0..7)
+        const SONGS = {
+            gundul: {
+                title: "Gundul-Gundul Pacul",
+                tempoMs: 360,
+                notes: [
+                    { idx: 0, lyric: 'Gun' }, { idx: 2, lyric: 'dul' }, { idx: 0, lyric: 'gun' }, { idx: 2, lyric: 'dul' },
+                    { idx: 3, lyric: 'pa' }, { idx: 4, lyric: 'cul' }, { idx: 4, lyric: 'cul' },
+                    { idx: 6, lyric: 'gem' }, { idx: 7, lyric: 'be' }, { idx: 6, lyric: 'le' }, { idx: 7, lyric: 'ngan' },
+                    { idx: 6, lyric: 'gem' }, { idx: 4, lyric: 'be' }
+                ]
+            },
+            kasihIbu: {
+                title: "Kasih Ibu",
+                tempoMs: 400,
+                notes: [
+                    { idx: 2, lyric: 'Ka' }, { idx: 1, lyric: 'sih' }, { idx: 2, lyric: 'i' }, { idx: 0, lyric: 'bu' },
+                    { idx: 0, lyric: 'ke' }, { idx: 7, lyric: 'pa' }, { idx: 5, lyric: 'da' }, { idx: 7, lyric: 'be' }, { idx: 4, lyric: 'ta' },
+                    { idx: 3, lyric: 'Tak' }, { idx: 2, lyric: 'ter' }, { idx: 1, lyric: 'hing' }, { idx: 2, lyric: 'ga' },
+                    { idx: 3, lyric: 'se' }, { idx: 4, lyric: 'pan' }, { idx: 2, lyric: 'jang' }
+                ]
+            },
+            twinkle: {
+                title: "Twinkle / Lagu Bintang",
+                tempoMs: 380,
+                notes: [
+                    { idx: 0, lyric: '1' }, { idx: 0, lyric: '1' }, { idx: 4, lyric: '5' }, { idx: 4, lyric: '5' },
+                    { idx: 5, lyric: '6' }, { idx: 5, lyric: '6' }, { idx: 4, lyric: '5' },
+                    { idx: 3, lyric: '4' }, { idx: 3, lyric: '4' }, { idx: 2, lyric: '3' }, { idx: 2, lyric: '3' },
+                    { idx: 1, lyric: '2' }, { idx: 1, lyric: '2' }, { idx: 0, lyric: '1' }
+                ]
+            }
+        };
+
+        // Render tuts melodis di Studio Mini
+        function renderStudioKeyboard() {
+            const container = document.getElementById('melodyKeyboard');
+            container.innerHTML = MELODY_KEYS.map((k, idx) => `
+                <button id="mkey-${idx}" onclick="playStudioNote(${idx})" class="piano-key bg-gradient-to-b ${k.color} text-white rounded-2xl py-5 sm:py-7 px-2 flex flex-col items-center justify-between gap-1 cursor-pointer">
+                    <span class="bg-white/25 px-2 py-0.5 rounded-lg text-[10px] font-extrabold">${k.key}</span>
+                    <span class="font-display text-2xl sm:text-3xl font-bold leading-none mt-1">${k.num}</span>
+                    <span class="text-xs sm:text-sm font-extrabold tracking-wide">${k.solfege}</span>
+                </button>
+            `).join('');
+
+            setStudioMelodyVoice('pianika');
+            renderSongGuide();
+        }
+
+        function setStudioMelodyVoice(voice) {
+            studioMelodyVoice = voice;
+            document.querySelectorAll('.voice-btn').forEach(btn => {
+                const active = btn.dataset.voice === voice;
+                btn.className = active
+                    ? 'voice-btn px-3 py-2 rounded-xl text-xs font-bold transition-all bg-indigo-600 text-white shadow'
+                    : 'voice-btn px-3 py-2 rounded-xl text-xs font-bold transition-all text-slate-600 hover:bg-slate-200';
+            });
+        }
+
+        async function playStudioNote(idx) {
+            const k = MELODY_KEYS[idx];
+            if (!k) return;
+
+            // Efek tekan visual
+            const el = document.getElementById(`mkey-${idx}`);
+            if (el) {
+                el.classList.add('active-key');
+                setTimeout(() => el.classList.remove('active-key'), 160);
+            }
+
+            document.getElementById('lastNotePlayed').textContent = `Nada: ${k.num} (${k.solfege}) • ${studioMelodyVoice.toUpperCase()}`;
+
+            if (!(await ensureAudio())) return;
+            const noteToPlay = studioMelodyVoice === 'saron'
+                ? k.note.replace('4', '5').replace('5', '6') // Saron sedikit lebih tinggi & berkilau
+                : k.note;
+
+            // Perbaiki agar C5 tidak ter-replace dua kali
+            const finalNote = studioMelodyVoice === 'saron'
+                ? (k.note === 'C5' ? 'C6' : k.note.replace('4', '5'))
+                : k.note;
+
+            synths[studioMelodyVoice].triggerAttackRelease(finalNote, "4n");
+        }
+
+        // Memukul pad ritmis di Studio Mini
+        async function hitRhythmPad(padType, btnEl = null) {
+            if (btnEl) {
+                btnEl.classList.add('active-pad');
+                setTimeout(() => btnEl.classList.remove('active-pad'), 130);
+            }
+            if (!(await ensureAudio())) return;
+
+            if (padType === 'dung') synths.dung.triggerAttackRelease("G1", "8n");
+            if (padType === 'tak') synths.tak.triggerAttackRelease("F4", "16n");
+            if (padType === 'tamborin') synths.tamborin.triggerAttackRelease("16n");
+            if (padType === 'triangle') synths.triangle.triggerAttackRelease("16n");
+        }
+
+        // Toggle irama pengiring otomatis (Beat Ritmis)
+        async function toggleBackingBeat() {
+            if (backingBeatInterval) {
+                stopBackingBeat();
+                return;
+            }
+            if (!(await ensureAudio())) {
+                showToast("🔇 Aktifkan suara dulu ya!");
+                return;
+            }
+
+            beatStep = 0;
+            const btn = document.getElementById('beatLoopBtn');
+            btn.classList.replace('bg-orange-500', 'bg-rose-600');
+            btn.classList.replace('hover:bg-orange-600', 'hover:bg-rose-700');
+            document.getElementById('beatLoopIcon').textContent = '⏹️';
+            document.getElementById('beatLoopText').textContent = 'Matikan Irama Pengiring';
+
+            // Pola ketukan 4/4 ceria (Kendang + Tamborin)
+            backingBeatInterval = setInterval(() => {
+                if (!isSoundEnabled) return;
+                const step = beatStep % 4;
+                if (step === 0) synths.dung.triggerAttackRelease("G1", "8n");
+                if (step === 1) synths.tamborin.triggerAttackRelease("16n");
+                if (step === 2) {
+                    synths.tak.triggerAttackRelease("F4", "16n");
+                    synths.tamborin.triggerAttackRelease("32n");
+                }
+                if (step === 3) synths.tamborin.triggerAttackRelease("16n");
+                beatStep++;
+            }, 340);
+        }
+
+        function stopBackingBeat() {
+            if (backingBeatInterval) {
+                clearInterval(backingBeatInterval);
+                backingBeatInterval = null;
+            }
+            const btn = document.getElementById('beatLoopBtn');
+            if (btn) {
+                btn.classList.remove('bg-rose-600', 'hover:bg-rose-700');
+                btn.classList.add('bg-orange-500', 'hover:bg-orange-600');
+                document.getElementById('beatLoopIcon').textContent = '🥁';
+                document.getElementById('beatLoopText').textContent = 'Nyalakan Irama Pengiring';
+            }
+        }
+
+        // Render not angka panduan lagu
+        function renderSongGuide() {
+            stopAutoPlaySong();
+            const songKey = document.getElementById('songSelector').value;
+            const song = SONGS[songKey];
+            const box = document.getElementById('songNotesDisplay');
+            box.innerHTML = song.notes.map((n, i) => {
+                const k = MELODY_KEYS[n.idx];
+                return `
+                    <button id="guide-note-${i}" onclick="playStudioNote(${n.idx})" class="bg-white hover:bg-emerald-100 border border-emerald-200 rounded-xl px-2.5 py-1.5 text-center transition-all shadow-sm">
+                        <span class="block font-display font-bold text-sm text-emerald-800 leading-none">${k.num}</span>
+                        <span class="block text-[10px] font-bold text-slate-500 mt-0.5">${n.lyric}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        async function toggleAutoPlaySong() {
+            if (isAutoPlayingSong) {
+                stopAutoPlaySong();
+                return;
+            }
+            if (!(await ensureAudio())) {
+                showToast("🔇 Aktifkan suara dulu ya!");
+                return;
+            }
+
+            isAutoPlayingSong = true;
+            document.getElementById('autoPlayIcon').textContent = '⏹️';
+            document.getElementById('autoPlayText').textContent = 'Berhenti';
+
+            const songKey = document.getElementById('songSelector').value;
+            const song = SONGS[songKey];
+
+            song.notes.forEach((n, i) => {
+                const t = setTimeout(() => {
+                    playStudioNote(n.idx);
+                    // Sorot not yang sedang berbunyi
+                    document.querySelectorAll('[id^="guide-note-"]').forEach(el => el.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-100', 'scale-110'));
+                    const cur = document.getElementById(`guide-note-${i}`);
+                    if (cur) cur.classList.add('ring-2', 'ring-amber-400', 'bg-amber-100', 'scale-110');
+                }, i * song.tempoMs);
+                autoPlayTimers.push(t);
+            });
+
+            const endTimer = setTimeout(() => {
+                stopAutoPlaySong();
+            }, song.notes.length * song.tempoMs + 300);
+            autoPlayTimers.push(endTimer);
+        }
+
+        function stopAutoPlaySong() {
+            autoPlayTimers.forEach(t => clearTimeout(t));
+            autoPlayTimers = [];
+            isAutoPlayingSong = false;
+            document.querySelectorAll('[id^="guide-note-"]').forEach(el => el.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-100', 'scale-110'));
+            const icon = document.getElementById('autoPlayIcon');
+            const text = document.getElementById('autoPlayText');
+            if (icon) icon.textContent = '▶️';
+            if (text) text.textContent = 'Dengar Contoh';
+        }
+
+        // Dukungan Keyboard Komputer saat berada di Studio Mini
+        window.addEventListener('keydown', (e) => {
+            if (currentTab !== 'studio') return;
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+
+            const k = e.key.toUpperCase();
+            const melodyIdx = MELODY_KEYS.findIndex(item => item.key === k);
+            if (melodyIdx !== -1) {
+                playStudioNote(melodyIdx);
+                return;
+            }
+            if (k === '1') hitRhythmPad('dung');
+            if (k === '2') hitRhythmPad('tak');
+            if (k === '3') hitRhythmPad('tamborin');
+            if (k === '4') hitRhythmPad('triangle');
+        });
+
+        /* =====================================================================
+           6. MODUL GIM PILAH ALAT MUSIK (SORTING GAME)
+           ===================================================================== */
+        let gameDeck = [];
+        let gameIndex = 0;
+        let gameScore = 0;
+        let gameAnswered = false;
+
+        function shuffleArray(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function startSortingGame() {
+            gameDeck = shuffleArray(INSTRUMENTS);
+            gameIndex = 0;
+            gameScore = 0;
+            gameAnswered = false;
+
+            document.getElementById('gamePlayArea').classList.remove('hidden');
+            document.getElementById('gameResultArea').classList.add('hidden');
+            renderGameCard();
+        }
+
+        function renderGameCard() {
+            const item = gameDeck[gameIndex];
+            gameAnswered = false;
+
+            document.getElementById('gameScore').textContent = gameScore;
+            document.getElementById('gameProgress').textContent = `${gameIndex + 1}/${gameDeck.length}`;
+            document.getElementById('gameCardSvg').innerHTML = SVG_ICONS[item.id];
+            document.getElementById('gameCardName').textContent = item.name;
+            document.getElementById('gameCardHint').textContent = `✋ Cara main: ${item.howToPlay} • Asal: ${item.origin}`;
+
+            document.getElementById('gameFeedbackBox').classList.add('hidden');
+            document.getElementById('gameNextWrapper').classList.add('hidden');
+            document.getElementById('gameChoiceButtons').classList.remove('opacity-50', 'pointer-events-none');
+        }
+
+        function playCurrentGameInstrument() {
+            const item = gameDeck[gameIndex];
+            if (item) playDemoInstrument(item.id);
+        }
+
+        function answerGame(choice) {
+            if (gameAnswered) return;
+            gameAnswered = true;
+
+            const item = gameDeck[gameIndex];
+            const isCorrect = item.type === choice;
+            const fb = document.getElementById('gameFeedbackBox');
+
+            document.getElementById('gameChoiceButtons').classList.add('opacity-50', 'pointer-events-none');
+            fb.classList.remove('hidden', 'bg-emerald-100', 'text-emerald-800', 'bg-rose-100', 'text-rose-800');
+
+            if (isCorrect) {
+                gameScore += 10;
+                document.getElementById('gameScore').textContent = gameScore;
+                fb.classList.add('bg-emerald-100', 'text-emerald-800');
+                fb.innerHTML = `✅ <strong>Tepat sekali!</strong> ${item.name} adalah alat musik <strong>${item.type.toUpperCase()}</strong>. ${item.desc}`;
+                playFeedbackSfx(true);
+            } else {
+                fb.classList.add('bg-rose-100', 'text-rose-800');
+                fb.innerHTML = `❌ <strong>Belum tepat, semangat!</strong> ${item.name} termasuk alat musik <strong>${item.type.toUpperCase()}</strong>. ${item.desc}`;
+                playFeedbackSfx(false);
+            }
+
+            document.getElementById('gameNextWrapper').classList.remove('hidden');
+        }
+
+        function nextGameCard() {
+            gameIndex++;
+            if (gameIndex < gameDeck.length) {
+                renderGameCard();
+            } else {
+                document.getElementById('gamePlayArea').classList.add('hidden');
+                document.getElementById('gameResultArea').classList.remove('hidden');
+                document.getElementById('gameFinalScore').textContent = gameScore;
+                document.getElementById('gameFinalText').textContent = gameScore >= 80
+                    ? "Luar biasa! Kamu sudah sangat mahir membedakan alat musik ritmis dan melodis!"
+                    : "Bagus! Yuk coba main sekali lagi atau pelajari kembali di menu Materi agar nilaimu makin tinggi!";
+                if (gameScore >= 70) launchConfetti();
+            }
+        }
+
+        /* =====================================================================
+           7. MODUL KUIS EVALUASI (10 SOAL + TEBAK SUARA + SERTIFIKAT MINI)
+           ===================================================================== */
+        const QUIZ_QUESTIONS = [
+            {
+                q: "Apa ciri utama dari alat musik RITMIS?",
+                options: [
+                    "Tidak memiliki tangga nada (do-re-mi)",
+                    "Memiliki tuts warna hitam dan putih",
+                    "Selalu dimainkan dengan cara ditiup",
+                    "Hanya bisa membawakan melodi utama lagu"
+                ],
+                answer: 0,
+                explain: "Alat musik ritmis tidak bernada dan berfungsi mengatur ketukan serta irama lagu."
+            },
+            {
+                q: "Alat musik yang memiliki tangga nada (do-re-mi-fa-sol-la-si) dan dapat membawakan melodi sebuah lagu disebut alat musik ...",
+                options: [
+                    "Ritmis",
+                    "Melodis",
+                    "Tradisional",
+                    "Perkusi"
+                ],
+                answer: 1,
+                explain: "Alat musik bernada yang dapat memainkan melodi lagu disebut alat musik melodis."
+            },
+            {
+                q: "🔊 TEBAK SUARA! Klik tombol dengarkan di bawah ini. Bunyi alat musik tersebut termasuk jenis ...",
+                audioId: "kendang",
+                options: [
+                    "Alat musik Melodis (bernada)",
+                    "Alat musik Ritmis (tidak bernada)",
+                    "Alat musik Gesek",
+                    "Alat musik Tiup"
+                ],
+                answer: 1,
+                explain: "Itu adalah bunyi Kendang ('dung-tak') yang tidak bernada, sehingga termasuk alat musik Ritmis!"
+            },
+            {
+                q: "Manakah di bawah ini yang semuanya merupakan kelompok alat musik RITMIS?",
+                options: [
+                    "Pianika, Rekorder, Gitar",
+                    "Angklung, Saron, Kendang",
+                    "Kendang, Tamborin, Triangle",
+                    "Marakas, Tifa, Pianika"
+                ],
+                answer: 2,
+                explain: "Kendang, Tamborin, dan Triangle semuanya tidak memiliki tangga nada (Ritmis)."
+            },
+            {
+                q: "Angklung berasal dari Jawa Barat dan dimainkan dengan cara digoyangkan. Angklung termasuk alat musik ...",
+                options: [
+                    "Ritmis, karena cara mainnya digoyangkan",
+                    "Melodis, karena setiap bambunya menghasilkan nada",
+                    "Ritmis, karena terbuat dari bambu",
+                    "Bukan ritmis maupun melodis"
+                ],
+                answer: 1,
+                explain: "Meskipun digoyangkan, setiap angklung memiliki nada tertentu (do-re-mi), jadi Angklung adalah alat musik Melodis!"
+            },
+            {
+                q: "🔊 TEBAK SUARA! Dengarkan cuplikan nada berikut ini. Alat musik yang kamu dengar termasuk jenis ...",
+                audioId: "saron",
+                options: [
+                    "Alat musik Ritmis",
+                    "Alat musik Melodis",
+                    "Alat musik Tanpa Nada",
+                    "Alat musik Tepuk"
+                ],
+                answer: 1,
+                explain: "Itu adalah suara Saron Gamelan yang memainkan rangkaian melodi nada (Gundul-Gundul Pacul), sehingga termasuk Melodis!"
+            },
+            {
+                q: "Di Yogyakarta terdapat gamelan yang memiliki alat musik Saron. Bagaimana cara memainkan Saron?",
+                options: [
+                    "Ditiup ujungnya",
+                    "Dipetik senarnya",
+                    "Dipukul bilah logamnya dengan tabuh",
+                    "Digoyangkan dengan kedua tangan"
+                ],
+                answer: 2,
+                explain: "Saron dimainkan dengan cara dipukul bilah logam bernadanya menggunakan pemukul kayu (tabuh)."
+            },
+            {
+                q: "Perhatikan gambar alat musik di bawah ini! Nama dan jenis alat musik tersebut adalah ...",
+                svgId: "triangle",
+                options: [
+                    "Triangle — Alat musik Ritmis",
+                    "Triangle — Alat musik Melodis",
+                    "Rekorder — Alat musik Melodis",
+                    "Tamborin — Alat musik Ritmis"
+                ],
+                answer: 0,
+                explain: "Gambar tersebut adalah Triangle dari logam berbentuk segitiga yang termasuk alat musik Ritmis."
+            },
+            {
+                q: "Bagaimana cara memainkan alat musik Pianika yang sering kita gunakan di sekolah?",
+                options: [
+                    "Dipukul dan digoyangkan",
+                    "Dipetik dan digesek",
+                    "Ditiup selangnya dan ditekan tutsnya",
+                    "Ditepuk dengan telapak tangan"
+                ],
+                answer: 2,
+                explain: "Pianika berbunyi ketika kita meniup selang tiup sekaligus menekan tuts nadanya."
+            },
+            {
+                q: "Mengapa dalam sebuah pertunjukan musik, alat musik ritmis dan melodis sering dimainkan bersama-sama?",
+                options: [
+                    "Agar suaranya menjadi sangat berisik",
+                    "Agar lagu memiliki melodi yang indah sekaligus irama yang kompak dan teratur",
+                    "Karena alat musik melodis tidak bisa berbunyi sendiri",
+                    "Supaya semua siswa hanya memegang satu alat musik saja"
+                ],
+                answer: 1,
+                explain: "Perpaduan alat musik melodis (pembawa lagu) dan ritmis (pengatur tempo/irama) membuat musik terdengar harmonis dan indah!"
+            }
+        ];
+
+        let quizIdx = 0;
+        let quizScore = 0;
+        let quizStudentName = "";
+        let quizStudentClass = "";
+        let quizLocked = false;
+
+        function startQuiz() {
+            const nameVal = document.getElementById('studentNameInput').value.trim();
+            const classVal = document.getElementById('studentClassInput').value;
+            const errEl = document.getElementById('quizNameError');
+
+            if (!nameVal) {
+                errEl.classList.remove('hidden');
+                document.getElementById('studentNameInput').focus();
+                return;
+            }
+            errEl.classList.add('hidden');
+
+            quizStudentName = nameVal;
+            quizStudentClass = classVal;
+            quizIdx = 0;
+            quizScore = 0;
+
+            document.getElementById('quizStartScreen').classList.add('hidden');
+            document.getElementById('quizResultScreen').classList.add('hidden');
+            document.getElementById('quizQuestionScreen').classList.remove('hidden');
+            document.getElementById('quizStudentBadge').textContent = `👤 ${quizStudentName} (${quizStudentClass})`;
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            const q = QUIZ_QUESTIONS[quizIdx];
+            quizLocked = false;
+
+            document.getElementById('quizCounterBadge').textContent = `Soal ${quizIdx + 1} dari ${QUIZ_QUESTIONS.length}`;
+            document.getElementById('quizProgressBar').style.width = `${((quizIdx + 1) / QUIZ_QUESTIONS.length) * 100}%`;
+            document.getElementById('quizQuestionText').textContent = q.q;
+
+            // Tampilkan media tambahan (Audio Tebak Suara / Gambar SVG) jika ada
+            const mediaBox = document.getElementById('quizMediaBox');
+            mediaBox.innerHTML = '';
+            if (q.audioId) {
+                mediaBox.classList.remove('hidden');
+                mediaBox.innerHTML = `
+                    <button onclick="playDemoInstrument('${q.audioId}', this)" class="btn-3d bg-sky-500 hover:bg-sky-600 text-white font-display font-bold px-6 py-3 rounded-2xl shadow-[0_4px_0_#0369a1] flex items-center gap-2">
+                        <span>🔊</span> Putar Suara Alat Musik
+                    </button>
+                `;
+            } else if (q.svgId) {
+                mediaBox.classList.remove('hidden');
+                mediaBox.innerHTML = `
+                    <div class="bg-white border-2 border-slate-200 rounded-2xl p-4 h-28 w-40 flex items-center justify-center">
+                        ${SVG_ICONS[q.svgId]}
+                    </div>
+                `;
+            } else {
+                mediaBox.classList.add('hidden');
+            }
+
+            // Render 4 pilihan jawaban
+            const letters = ['A', 'B', 'C', 'D'];
+            const optBox = document.getElementById('quizOptionsBox');
+            optBox.innerHTML = q.options.map((opt, idx) => `
+                <button id="qopt-${idx}" onclick="selectQuizOption(${idx})" class="text-left bg-white hover:bg-emerald-50 border-2 border-slate-200 hover:border-emerald-400 rounded-2xl p-4 font-bold text-sm text-slate-700 transition-all flex items-start gap-3">
+                    <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-display font-bold flex items-center justify-center shrink-0">${letters[idx]}</span>
+                    <span class="pt-0.5">${opt}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('quizFeedbackBox').classList.add('hidden');
+            document.getElementById('quizNextWrapper').classList.add('hidden');
+        }
+
+        function selectQuizOption(selectedIdx) {
+            if (quizLocked) return;
+            quizLocked = true;
+
+            const q = QUIZ_QUESTIONS[quizIdx];
+            const isCorrect = selectedIdx === q.answer;
+            const fb = document.getElementById('quizFeedbackBox');
+
+            // Warnai jawaban yang benar & yang dipilih
+            q.options.forEach((_, idx) => {
+                const btn = document.getElementById(`qopt-${idx}`);
+                btn.disabled = true;
+                if (idx === q.answer) {
+                    btn.className = "text-left bg-emerald-100 border-2 border-emerald-500 rounded-2xl p-4 font-bold text-sm text-emerald-900 flex items-start gap-3";
+                } else if (idx === selectedIdx && !isCorrect) {
+                    btn.className = "text-left bg-rose-100 border-2 border-rose-500 rounded-2xl p-4 font-bold text-sm text-rose-900 flex items-start gap-3";
+                } else {
+                    btn.classList.add('opacity-55');
+                }
+            });
+
+            fb.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-300', 'bg-rose-50', 'text-rose-800', 'border-rose-300');
+            if (isCorrect) {
+                quizScore += 10;
+                fb.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-300');
+                fb.innerHTML = `✅ <strong>Jawaban Benar!</strong> ${q.explain}`;
+                playFeedbackSfx(true);
+            } else {
+                fb.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-300');
+                fb.innerHTML = `❌ <strong>Belum tepat.</strong> ${q.explain}`;
+                playFeedbackSfx(false);
+            }
+
+            const nextBtn = document.querySelector('#quizNextWrapper button');
+            nextBtn.textContent = quizIdx === QUIZ_QUESTIONS.length - 1 ? "Lihat Nilai & Sertifikat 🏆" : "Soal Selanjutnya ➡️";
+            document.getElementById('quizNextWrapper').classList.remove('hidden');
+        }
+
+        function nextQuizQuestion() {
+            quizIdx++;
+            if (quizIdx < QUIZ_QUESTIONS.length) {
+                renderQuizQuestion();
+            } else {
+                showQuizCertificate();
+            }
+        }
+
+        function showQuizCertificate() {
+            document.getElementById('quizQuestionScreen').classList.add('hidden');
+            document.getElementById('quizResultScreen').classList.remove('hidden');
+
+            document.getElementById('certStudentName').textContent = quizStudentName;
+            document.getElementById('certStudentClass').textContent = `${quizStudentClass} — SD Muhammadiyah Suronatan`;
+            document.getElementById('certScoreValue').textContent = quizScore;
+
+            let predikat = "Terus Semangat! 💪";
+            if (quizScore >= 90) predikat = "Istimewa 🌟🌟🌟";
+            else if (quizScore >= 80) predikat = "Sangat Baik 🌟🌟";
+            else if (quizScore >= 70) predikat = "Baik 🌟";
+
+            document.getElementById('certPredicate').textContent = predikat;
+
+            const today = new Date().toLocaleDateString('id-ID', {
+                weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+            });
+            document.getElementById('certDateText').textContent = `Yogyakarta, ${today}`;
+
+            if (quizScore >= 70) launchConfetti();
+        }
+
+        function resetQuiz() {
+            document.getElementById('quizResultScreen').classList.add('hidden');
+            document.getElementById('quizStartScreen').classList.remove('hidden');
+        }
+
+        /* =====================================================================
+           8. INISIALISASI HALAMAN SAAT PERTAMA KALI DIMUAT
+           ===================================================================== */
+        window.onload = function () {
+            // Pasang ilustrasi demo di Hero Beranda
+            document.getElementById('hero-svg-kendang').innerHTML = SVG_ICONS.kendang;
+            document.getElementById('hero-svg-angklung').innerHTML = SVG_ICONS.angklung;
+
+            // Siapkan Galeri Materi & Studio Musik Mini
+            filterInstruments('semua');
+            renderStudioKeyboard();
+
+            // Aktifkan tab beranda
+            switchTab('beranda');
+        };
+    </script>
+</body>
+</html>
